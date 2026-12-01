@@ -1,0 +1,8 @@
+node_modules/
+galaxy.db
+galaxy.db-shm
+galaxy.db-wal
+public/uploads/*
+!public/uploads/.gitkeep
+.DS_Store
+.env

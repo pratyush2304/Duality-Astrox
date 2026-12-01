@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en" data-theme="astral-indigo" data-bg="deep-cosmos">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#03050c">
+  <title>Friendship Galaxy — Interactive 3D Social Cosmos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Cinematic Initial Loading Veil -->
+  <div id="introVeil" class="intro-veil" aria-hidden="true">
+    <div class="intro-core">
+      <div class="intro-ring"></div>
+      <span class="intro-glyph">✦</span>
+      <p class="intro-title">Initializing Friendship Cosmos…</p>
+    </div>
+  </div>
+
+  <!-- Top Floating Command Bar -->
+  <header class="hud-top">
+    <div class="brand-cluster">
+      <button id="brandReset" class="brand-btn" type="button" title="Reset galaxy camera (R)">
+        <span class="brand-orb" aria-hidden="true">✦</span>
+        <span class="brand-text">
+          <strong id="galaxyTitleText">Friendship Galaxy</strong>
+          <small id="galaxySubtitle">3D Social Cosmos</small>
+        </span>
+      </button>
+      <span id="sampleBadge" class="demo-pill" title="Starts with sample stars so you can explore right away; edit or add your own anytime">
+        <span class="demo-dot" aria-hidden="true"></span>Sample Universe
+      </span>
+    </div>
+
+    <search class="search-cluster" aria-label="Search stars and constellations">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <label class="sr" for="searchInput">Search friends, constellations, status, or interests</label>
+        <input id="searchInput" type="search" placeholder="Search stars, groups, interests… (/)" autocomplete="off" spellcheck="false" maxlength="80">
+        <button id="clearSearchBtn" class="icon-clear" type="button" aria-label="Clear search" hidden>✕</button>
+      </div>
+      <div id="searchDropdown" class="search-dropdown" role="region" aria-label="Search results" hidden></div>
+    </search>
+
+    <nav class="hud-actions" aria-label="Primary observatory tools">
+      <button id="openAddBtn" class="pill primary" type="button">
+        <span aria-hidden="true">+</span> Add Star
+      </button>
+      <button id="openGroupsBtn" class="pill" type="button">Constellations</button>
+      <button id="openIntelBtn" class="pill" type="button">Intelligence</button>
+      <button id="openMemoriesBtn" class="pill" type="button">Memories</button>
+      <button id="openThemeBtn" class="pill icon-pill" type="button" aria-label="Customize galaxy appearance" title="Customize Galaxy">◈</button>
+      <button id="openExportBtn" class="pill icon-pill" type="button" aria-label="Export shareable space poster" title="Export Space Poster">⤓</button>
+    </nav>
+  </header>
+
+  <!-- Main Full-Viewport 3D Interactive Stage -->
+  <main class="cosmos-stage" id="cosmosStage">
+    <canvas id="galaxyCanvas" aria-label="Interactive 3D Friendship Galaxy. Drag to orbit, scroll to zoom, click any star to open their profile, or use the search bar and constellation dock for keyboard navigation."></canvas>
+
+    <!-- Projected 3D Constellation Labels Layer -->
+    <div id="constellationLabels" class="labels-layer" aria-hidden="false"></div>
+
+    <!-- Hovered Star Floating Telemetry Pill -->
+    <div id="hoverTooltip" class="hover-tooltip" role="status" aria-live="off" hidden></div>
+
+    <!-- Empty / Error Overlay -->
+    <div id="stageState" class="stage-state" hidden></div>
+
+    <!-- Left Telemetry & Camera Controls -->
+    <div class="camera-dock" aria-label="Camera and view controls">
+      <button id="zoomInBtn" class="ctrl-btn" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+      <button id="zoomOutBtn" class="ctrl-btn" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+      <button id="resetViewBtn" class="ctrl-btn" type="button" aria-label="Reset camera view (R)" title="Reset view (R)">⟲</button>
+      <button id="orbitToggleBtn" class="ctrl-btn" type="button" aria-label="Pause gentle cosmic orbit" title="Pause / Resume gentle orbit">❚❚</button>
+      <button id="labelsToggleBtn" class="ctrl-btn" type="button" aria-pressed="true" aria-label="Toggle constellation labels" title="Toggle labels">Aa</button>
+      <span id="renderModeBadge" class="mode-badge" title="Active rendering engine">3D WebGL</span>
+    </div>
+
+    <!-- Subtle Interaction Hint -->
+    <p class="stage-hint">Drag to orbit · Scroll to zoom · Click any star · Press <kbd>/</kbd> to search</p>
+
+    <!-- Bottom Constellation & Orbit Health Dock -->
+    <section class="bottom-dock" aria-label="Constellation and orbit filters">
+      <div id="constellationStrip" class="constellation-strip" role="group" aria-label="Explore constellations"></div>
+      <div class="filter-divider" aria-hidden="true"></div>
+      <div id="healthStrip" class="health-strip" role="group" aria-label="Filter by orbit health">
+        <button type="button" class="filter-chip" data-filter="Bright" aria-pressed="false">
+          <span class="status-dot bright" aria-hidden="true"></span>Bright
+        </button>
+        <button type="button" class="filter-chip" data-filter="Fading" aria-pressed="false">
+          <span class="status-dot fading" aria-hidden="true"></span>Fading
+        </button>
+        <button type="button" class="filter-chip" data-filter="Dark" aria-pressed="false">
+          <span class="status-dot dark" aria-hidden="true"></span>Dark
+        </button>
+        <button type="button" class="filter-chip" data-filter="Bridge" aria-pressed="false">
+          <span class="status-dot bridge" aria-hidden="true"></span>Bridges
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Constellation Quick Banner (when a constellation is focused) -->
+    <aside id="groupSpotlight" class="group-spotlight" aria-label="Focused constellation" hidden></aside>
+
+    <!-- Contextual Friend Profile & Memories Sheet -->
+    <aside id="profileSheet" class="profile-sheet" aria-label="Friend profile" aria-hidden="true"></aside>
+  </main>
+
+  <!-- DIALOG 1: Add / Edit Friend Star -->
+  <dialog id="personDialog" class="cosmos-dialog" closedby="any" aria-labelledby="personDialogTitle">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <div>
+          <p class="eyebrow">Celestial Registry</p>
+          <h1 id="personDialogTitle" class="serif-heading">Add a New Star</h1>
+        </div>
+        <button type="button" class="close-btn" data-close-dialog="personDialog" aria-label="Close">✕</button>
+      </header>
+
+      <form id="personForm" class="cosmos-form">
+        <div class="photo-upload-row">
+          <div id="fPhotoPreview" class="avatar-preview">✦</div>
+          <div class="photo-controls">
+            <label for="fPhotoFile" class="pill sm upload-label">Upload Photo</label>
+            <input id="fPhotoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="sr">
+            <div class="field compact">
+              <label for="fPhotoUrl">Or paste Photo URL</label>
+              <input id="fPhotoUrl" type="text" maxlength="500" placeholder="https://example.com/photo.jpg" autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="fName">Friend's Name <span aria-hidden="true">*</span></label>
+            <input id="fName" name="name" required maxlength="80" placeholder="e.g. Ananya Sharma" autocomplete="off" autofocus>
+          </div>
+          <div class="field">
+            <label for="fCategory">Friendship Category</label>
+            <select id="fCategory" name="category">
+              <option value="Best Friend">Best Friend</option>
+              <option value="Close Friend">Close Friend</option>
+              <option value="Friend" selected>Friend</option>
+              <option value="School Friend">School Friend</option>
+              <option value="College Friend">College Friend</option>
+              <option value="Childhood Friend">Childhood Friend</option>
+              <option value="Work Friend">Work Friend</option>
+              <option value="Family">Family</option>
+              <option value="Mentor">Mentor</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="fFriendsSince">Friends Since</label>
+            <input id="fFriendsSince" name="friends_since" type="date">
+          </div>
+          <div class="field">
+            <label for="fLastContacted">Last Contacted</label>
+            <input id="fLastContacted" name="last_contacted" type="date">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="fLabel">Custom Star Label <span class="muted">(optional)</span></label>
+            <input id="fLabel" name="custom_label" maxlength="36" placeholder="e.g. Hackathon Duo, Day One">
+          </div>
+          <div class="field">
+            <label for="fStarColor">Custom Star Color</label>
+            <div class="color-row">
+              <input id="fStarColor" type="color" value="#6ea8ff" aria-label="Pick custom star color">
+              <label class="inline-check">
+                <input id="fUseCustomColor" type="checkbox"> Override constellation color
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fInterests">Shared Interests <span class="muted">(comma-separated)</span></label>
+          <input id="fInterests" name="shared_interests" maxlength="240" placeholder="e.g. Stargazing, Indie Film, Coffee, Road Trips">
+        </div>
+
+        <div class="field">
+          <label for="fNotes">Personal Notes</label>
+          <textarea id="fNotes" name="notes" rows="3" maxlength="500" placeholder="How you met, inside jokes, or things to remember…"></textarea>
+        </div>
+
+        <fieldset class="field">
+          <legend>Associated Constellations <span class="muted">(select 2+ to form a Bridge Star)</span></legend>
+          <div id="fGroups" class="chip-grid"></div>
+        </fieldset>
+
+        <footer class="dialog-foot">
+          <button type="button" class="pill" data-close-dialog="personDialog">Cancel</button>
+          <button id="fSaveBtn" type="submit" class="pill primary">Add Star to Galaxy</button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- DIALOG 2: Constellation Manager -->
+  <dialog id="groupsDialog" class="cosmos-dialog" closedby="any" aria-labelledby="groupsDialogTitle">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <div>
+          <p class="eyebrow">Stellar Architecture</p>
+          <h1 id="groupsDialogTitle" class="serif-heading">Constellations</h1>
+        </div>
+        <button type="button" class="close-btn" data-close-dialog="groupsDialog" aria-label="Close">✕</button>
+      </header>
+
+      <form id="newGroupForm" class="new-group-bar">
+        <div class="field">
+          <label for="gKind">Category</label>
+          <select id="gKind">
+            <option>School</option>
+            <option>College</option>
+            <option>Hometown</option>
+            <option>Work</option>
+            <option>Family</option>
+            <option>Childhood</option>
+            <option>Custom</option>
+          </select>
+        </div>
+        <div class="field grow">
+          <label for="gName">Constellation Name</label>
+          <input id="gName" maxlength="40" placeholder="e.g. Best Friends, Robotics Club" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="gColor">Color</label>
+          <input id="gColor" type="color" value="#6ea8ff" aria-label="Constellation color">
+        </div>
+        <button type="submit" class="pill primary align-end">Create</button>
+      </form>
+
+      <div id="groupsManagerList" class="groups-manager-list"></div>
+    </div>
+  </dialog>
+
+  <!-- DIALOG 3: Friendship Intelligence Observatory -->
+  <dialog id="intelDialog" class="cosmos-dialog wide" closedby="any" aria-labelledby="intelDialogTitle">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <div>
+          <p class="eyebrow">Cosmic Telemetry</p>
+          <h1 id="intelDialogTitle" class="serif-heading">Friendship Intelligence</h1>
+        </div>
+        <button type="button" class="close-btn" data-close-dialog="intelDialog" aria-label="Close">✕</button>
+      </header>
+
+      <p class="intel-disclaimer">
+        <span aria-hidden="true">✧</span>
+        Health indicators (Bright ≤ 30d, Fading 31–90d, Dark &gt; 90d) are <strong>user-defined &amp; illustrative</strong> based solely on the contact dates you record—not an objective measure of closeness.
+      </p>
+
+      <div id="intelContent" class="intel-grid"></div>
+    </div>
+  </dialog>
+
+  <!-- DIALOG 4: Memories & Milestones Timeline -->
+  <dialog id="memoriesDialog" class="cosmos-dialog wide" closedby="any" aria-labelledby="memoriesDialogTitle">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <div>
+          <p class="eyebrow">Emotional Archive</p>
+          <h1 id="memoriesDialogTitle" class="serif-heading">Shared Memories &amp; Milestones</h1>
+        </div>
+        <button type="button" class="close-btn" data-close-dialog="memoriesDialog" aria-label="Close">✕</button>
+      </header>
+      <div id="globalMemoriesContent" class="memories-archive"></div>
+    </div>
+  </dialog>
+
+  <!-- DIALOG 5: Personalization & Galaxy Appearance -->
+  <dialog id="themeDialog" class="cosmos-dialog" closedby="any" aria-labelledby="themeDialogTitle">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <div>
+          <p class="eyebrow">Observatory Aesthetics</p>
+          <h1 id="themeDialogTitle" class="serif-heading">Personalize Your Galaxy</h1>
+        </div>
+        <button type="button" class="close-btn" data-close-dialog="themeDialog" aria-label="Close">✕</button>
+      </header>
+
+      <form id="settingsForm" class="cosmos-form">
+        <div class="field">
+          <label for="sGalaxyTitle">Galaxy Name</label>
+          <input id="sGalaxyTitle" maxlength="48" placeholder="My Friendship Galaxy">
+        </div>
+
+        <fieldset class="field">
+          <legend>Nebula &amp; Accent Theme</legend>
+          <div class="theme-grid" id="themeChoices">
+            <button type="button" class="theme-card" data-theme-choice="astral-indigo">
+              <span class="swatch" style="--s1:#6ea8ff;--s2:#c084fc"></span>
+              <span>Astral Indigo</span>
+            </button>
+            <button type="button" class="theme-card" data-theme-choice="aurora-cyan">
+              <span class="swatch" style="--s1:#22d3ee;--s2:#34d399"></span>
+              <span>Aurora Cyan</span>
+            </button>
+            <button type="button" class="theme-card" data-theme-choice="supernova-violet">
+              <span class="swatch" style="--s1:#e879f9;--s2:#f472b6"></span>
+              <span>Supernova Violet</span>
+            </button>
+            <button type="button" class="theme-card" data-theme-choice="solaris-gold">
+              <span class="swatch" style="--s1:#ffd479;--s2:#fb923c"></span>
+              <span>Solaris Gold</span>
+            </button>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Deep Space Backdrop</legend>
+          <div class="bg-grid" id="bgChoices">
+            <button type="button" class="bg-card" data-bg-choice="deep-cosmos">Deep Cosmos</button>
+            <button type="button" class="bg-card" data-bg-choice="midnight-abyss">Midnight Abyss</button>
+            <button type="button" class="bg-card" data-bg-choice="astral-violet">Astral Void</button>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="sGlowRange">Star Luminosity &amp; Halo Intensity: <span id="sGlowVal">1.0×</span></label>
+          <input id="sGlowRange" type="range" min="0.5" max="1.6" step="0.1" value="1">
+        </div>
+
+        <div class="field">
+          <label for="sDefaultStarColor">Default Star Tint Override <span class="muted">(optional)</span></label>
+          <div class="color-row">
+            <input id="sDefaultStarColor" type="color" value="#82b6ff" aria-label="Default star tint color">
+            <label class="inline-check">
+              <input id="sUseDefaultColor" type="checkbox"> Apply uniform tint to stars
+            </label>
+          </div>
+        </div>
+
+        <div class="toggle-stack">
+          <label class="switch-row"><input id="sShowLabels" type="checkbox" checked> Show 3D Constellation Labels</label>
+          <label class="switch-row"><input id="sShowConnections" type="checkbox" checked> Show Glowing Connection Filaments</label>
+          <label class="switch-row"><input id="sShowNebulae" type="checkbox" checked> Show Volumetric Nebula Clouds</label>
+          <label class="switch-row"><input id="sAutoOrbit" type="checkbox" checked> Gentle Auto-Orbit Drift</label>
+        </div>
+
+        <footer class="dialog-foot">
+          <button type="button" class="pill" data-close-dialog="themeDialog">Close</button>
+          <button type="submit" class="pill primary">Save Appearance</button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- DIALOG 6: Space Poster & Wallpaper Studio -->
+  <dialog id="exportDialog" class="cosmos-dialog wide" closedby="any" aria-labelledby="exportDialogTitle">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <div>
+          <p class="eyebrow">Shareable Keepsake</p>
+          <h1 id="exportDialogTitle" class="serif-heading">Space Poster Studio</h1>
+        </div>
+        <button type="button" class="close-btn" data-close-dialog="exportDialog" aria-label="Close">✕</button>
+      </header>
+
+      <div class="export-studio">
+        <div class="export-controls">
+          <div class="field">
+            <label for="expTitleInput">Poster Dedication Title</label>
+            <input id="expTitleInput" type="text" maxlength="48" value="My Friendship Galaxy">
+          </div>
+          <div class="field">
+            <label for="expSubtitleInput">Subtitle / Note</label>
+            <input id="expSubtitleInput" type="text" maxlength="64" placeholder="Stars that light up my orbit">
+          </div>
+          <fieldset class="field">
+            <legend>Poster Format</legend>
+            <div class="ratio-grid">
+              <button type="button" class="ratio-btn active" data-ratio="16:9"><b>16:9</b><span>Desktop 2560×1440</span></button>
+              <button type="button" class="ratio-btn" data-ratio="9:16"><b>9:16</b><span>Phone 1440×2560</span></button>
+              <button type="button" class="ratio-btn" data-ratio="1:1"><b>1:1</b><span>Square 2048×2048</span></button>
+            </div>
+          </fieldset>
+          <div class="toggle-stack">
+            <label class="switch-row"><input id="expShowNames" type="checkbox" checked> Include Constellation Labels</label>
+            <label class="switch-row"><input id="expShowLegend" type="checkbox" checked> Include Constellation Legend</label>
+          </div>
+          <p class="muted small-note">Includes constellation names and counts. Review the preview before sharing publicly.</p>
+          <button type="button" id="confirmExportBtn" class="pill primary full-w">Download High-Res Poster (PNG)</button>
+        </div>
+        <div class="export-preview-wrap">
+          <canvas id="exportPreviewCanvas" class="export-preview-canvas" width="640" height="360"></canvas>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- DIALOG 7: Add Memory Modal -->
+  <dialog id="memoryDialog" class="cosmos-dialog" closedby="any" aria-labelledby="memoryDialogTitle">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <div>
+          <p class="eyebrow">Capture a Moment</p>
+          <h1 id="memoryDialogTitle" class="serif-heading">Add Memory</h1>
+        </div>
+        <button type="button" class="close-btn" data-close-dialog="memoryDialog" aria-label="Close">✕</button>
+      </header>
+      <form id="memoryForm" class="cosmos-form">
+        <input id="mPersonId" type="hidden">
+        <div class="field">
+          <label for="mTitle">Memory Title <span aria-hidden="true">*</span></label>
+          <input id="mTitle" required maxlength="100" placeholder="e.g. Late night coffee before finals" autofocus>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="mDate">Date</label>
+            <input id="mDate" type="date">
+          </div>
+          <div class="field align-bottom">
+            <label class="inline-check">
+              <input id="mMilestone" type="checkbox"> Mark as Important Milestone ★
+            </label>
+          </div>
+        </div>
+        <div class="photo-upload-row">
+          <div id="mPhotoPreview" class="memory-photo-preview">📷</div>
+          <div class="photo-controls">
+            <label for="mPhotoFile" class="pill sm upload-label">Attach Photograph</label>
+            <input id="mPhotoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="sr">
+            <div class="field compact">
+              <label for="mPhotoUrl">Or paste Image URL</label>
+              <input id="mPhotoUrl" type="text" maxlength="500" placeholder="https://...">
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="mDescription">Story / Details</label>
+          <textarea id="mDescription" rows="3" maxlength="800" placeholder="What made this moment unforgettable?"></textarea>
+        </div>
+        <footer class="dialog-foot">
+          <button type="button" class="pill" data-close-dialog="memoryDialog">Cancel</button>
+          <button id="mSaveBtn" type="submit" class="pill primary">Save Memory</button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

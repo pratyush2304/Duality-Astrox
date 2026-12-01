@@ -1,0 +1,19 @@
+{
+  "name": "friendship-galaxy",
+  "version": "2.0.0",
+  "description": "Interactive 3D Friendship Galaxy explorer with WebGL constellations, cinematic camera flight, friendship profiles, memories timeline, Friendship Intelligence, and space poster export.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check db.js && node --check public/js/main.js && node --check public/js/galaxy3d.js && node --check public/js/galaxy2d.js && node --check public/js/poster.js && node --check public/js/api.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.0.0",
+    "express": "^4.19.2",
+    "multer": "^2.5.0",
+    "three": "^0.187.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
