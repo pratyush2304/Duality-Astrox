@@ -2,7 +2,7 @@ const Database = require('better-sqlite3');
 const assert = require('assert');
 const path = require('path');
 
-const db = new Database(path.join(__dirname, 'galaxy.db'));
+const db = new Database(process.env.VERCEL ? '/tmp/galaxy.db' : path.join(__dirname, 'galaxy.db'));
 db.pragma('foreign_keys = ON');
 
 db.exec(`

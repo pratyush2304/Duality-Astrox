@@ -6,10 +6,11 @@ const multer = require('multer');
 const { db, galaxy, PALETTE, getSettings, updateSettings } = require('./db');
 
 const app = express();
-const uploadDir = path.join(__dirname, 'public', 'uploads');
+const uploadDir = process.env.VERCEL ? '/tmp/uploads' : path.join(__dirname, 'public', 'uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
 
 app.use(express.json({ limit: '100kb' }));
+app.use('/uploads', express.static(uploadDir));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/vendor/three/build', express.static(path.join(__dirname, 'node_modules', 'three', 'build')));
 app.use('/vendor/three/jsm', express.static(path.join(__dirname, 'node_modules', 'three', 'examples', 'jsm')));
@@ -268,4 +269,5 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Friendship Galaxy running at http://localhost:${PORT}`));
+if (require.main === module) app.listen(PORT, () => console.log(`Friendship Galaxy running at http://localhost:${PORT}`));
+module.exports = app;
